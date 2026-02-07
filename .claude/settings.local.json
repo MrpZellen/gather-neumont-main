@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__MCP_DOCKER__browser_click",
+      "Bash(tree:*)",
+      "Bash(dir:*)",
+      "Bash(bun run:*)",
+      "Bash(bun build:*)",
+      "Bash(timeout 5 bun:*)",
+      "Bash(bun install:*)",
+      "Bash(timeout 3 bun:*)",
+      "Bash(curl:*)"
+    ]
+  }
+}

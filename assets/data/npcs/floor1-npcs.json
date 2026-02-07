@@ -1,0 +1,86 @@
+[
+  {
+    "id": "prof_smith",
+    "name": "Professor Smith",
+    "role": "CS Professor",
+    "floor": 1,
+    "position": {
+      "x": 500,
+      "y": 400
+    },
+    "sprite": {
+      "key": "_placeholder",
+      "tint": 16724565,
+      "scale": 1
+    },
+    "interaction": {
+      "radius": 80,
+      "prompt": "Press E to talk"
+    },
+    "dialogue": {
+      "treeId": "xmdGuYmwER5goXk2DgGG",
+      "defaultNode": "xmdGuYmwER5goXk2DgGG"
+    },
+    "metadata": {
+      "department": "Computer Science",
+      "office": "Room 102",
+      "bio": "Teaches Game Development and AI"
+    }
+  },
+  {
+    "id": "admissions_staff",
+    "name": "Sarah Johnson",
+    "role": "Admissions Counselor",
+    "floor": 1,
+    "position": {
+      "x": 1200,
+      "y": 800
+    },
+    "sprite": {
+      "key": "_placeholder",
+      "tint": 5636095,
+      "scale": 1
+    },
+    "interaction": {
+      "radius": 80,
+      "prompt": "Press E to talk"
+    },
+    "dialogue": {
+      "treeId": "CQqkNwlbXxWQWRb64mrE",
+      "defaultNode": "CQqkNwlbXxWQWRb64mrE"
+    },
+    "metadata": {
+      "department": "Admissions",
+      "office": "Central Commons",
+      "bio": "Helps prospective students with enrollment"
+    }
+  },
+  {
+    "id": "tech_support",
+    "name": "Mike Anderson",
+    "role": "IT Support",
+    "floor": 1,
+    "position": {
+      "x": 1800,
+      "y": 600
+    },
+    "sprite": {
+      "key": "_placeholder",
+      "tint": 16744448,
+      "scale": 1
+    },
+    "interaction": {
+      "radius": 80,
+      "prompt": "Press E to talk"
+    },
+    "dialogue": {
+      "treeId": "3QQxTWuXEZLsCNgpKvGi",
+      "defaultNode": "3QQxTWuXEZLsCNgpKvGi"
+    },
+    "metadata": {
+      "department": "IT",
+      "office": "Room 109",
+      "bio": "Provides technical support for students"
+    }
+  }
+]
