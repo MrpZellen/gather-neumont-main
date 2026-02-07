@@ -6,18 +6,24 @@ import QuestTracker from "./components/QuestTracker.tsx";
 import { useQuestData, useSelectedQuest } from "./hooks/useQuestData.ts";
 
 /**
- * TODO: Replace with actual authenticated player ID
- * For now, using a test player ID from Firebase
+ * TODO: Replace with actual authenticated player username
+ * For now, using sarah_dev test player from Firebase seed data
  * This should be replaced with Firebase Auth or user context
+ *
+ * sarah_dev player has:
+ * - 2 active quests
+ * - 3 completed quests
+ * - Username: sarah_dev
+ * - Real Name: Sarah Martinez
  */
-const TEST_PLAYER_ID = "gPQ3bWdY6uhmtjZE1dnx"; // Example player from seed data
+const TEST_PLAYER_USERNAME = "sarah_dev"; // Stable username from seed data
 
 function GamePage() {
   const gameRef = useRef<Phaser.Game | null>(null);
 
-  // Fetch quest data for the current player
-  console.log(`[Game] Using player ID: ${TEST_PLAYER_ID}`);
-  const { activeQuests, completedQuests, loading, error } = useQuestData(TEST_PLAYER_ID);
+  // Fetch quest data for the current player by username (reseed-proof)
+  console.log(`[Game] Using player username: ${TEST_PLAYER_USERNAME}`);
+  const { activeQuests, completedQuests, loading, error } = useQuestData(TEST_PLAYER_USERNAME);
 
   // Manage selected quest for tracking
   const { selectedQuest, selectQuest } = useSelectedQuest(activeQuests);

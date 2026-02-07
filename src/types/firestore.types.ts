@@ -154,18 +154,18 @@ export interface NPCSprite {
 export interface NPC extends FirestoreDocument {
   /** Display name of the NPC */
   Name: string;
-  
+
   /** Sprite/appearance configuration */
   Sprite: NPCSprite;
-  
+
   /** Position in the game world [x, y] or [floor, position] */
   Placement: [number, number];
-  
+
   /** AI behavior type (e.g., "wander", "stationary", "patrol") */
   Behavior: string;
-  
-  /** Reference to Dialogue document ID */
-  dialogueReference: string;
+
+  /** Reference to Dialogue tree ID (stable identifier, not Firestore document ID) */
+  dialogueTreeId: string;
 }
 
 // ============================================================================
@@ -282,6 +282,13 @@ export interface Dialogue extends FirestoreDocument {
    * Empty string if no quest is triggered
    */
   TriggeredQuest: string;
+
+  /**
+   * Stable tree identifier for this dialogue node
+   * Used for lookups instead of Firestore document ID
+   * Example: "walsh-greeting", "chen-courses"
+   */
+  treeId: string;
 }
 
 // ============================================================================

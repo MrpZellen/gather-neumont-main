@@ -68,6 +68,12 @@ export class NPC extends Phaser.GameObjects.Container {
 
     // Load actual name from Firebase dialogue
     this.loadNameFromDialogue();
+
+    // Listen for dialogue:end event to reset interaction state
+    const bridge = GameEventBridge.getInstance();
+    bridge.on("dialogue:end", () => {
+      this.endDialogue();
+    });
   }
 
   /**

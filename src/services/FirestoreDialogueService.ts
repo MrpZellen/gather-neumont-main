@@ -7,6 +7,7 @@
 
 import { doc, getDoc } from "firebase/firestore";
 import { db, COLLECTIONS } from "../lib/firebase";
+import { FirestoreQueries } from "../lib/firestore-helpers";
 import type { Dialogue } from "../types/firestore.types";
 import type { DialogueTree, DialogueNode } from "../types/dialogue.types";
 
@@ -22,33 +23,47 @@ export class FirestoreDialogueService {
 
   /**
    * Load a dialogue tree from Firestore
-   * @param dialogueId - Firestore document ID of the root dialogue node
+   * @param treeIdOrDocId - Stable tree ID (e.g., "walsh-greeting") or Firestore document ID
    * @returns Promise resolving to DialogueTree
    */
-  public async loadDialogueTree(dialogueId: string): Promise<DialogueTree> {
+  public async loadDialogueTree(treeIdOrDocId: string): Promise<DialogueTree> {
     // Check cache first
-    if (this.cache.has(dialogueId)) {
-      return this.cache.get(dialogueId)!;
+    if (this.cache.has(treeIdOrDocId)) {
+      return this.cache.get(treeIdOrDocId)!;
     }
 
     try {
-      // Fetch the root dialogue node
-      const rootDialogue = await this.getDialogueNode(dialogueId);
-      
+      // Try to fetch by treeId first (stable identifier)
+      console.log(`[FirestoreDialogueService] Loading dialogue tree: ${treeIdOrDocId}`);
+      let rootDialogue = await FirestoreQueries.getDialogueByTreeId(treeIdOrDocId);
+
+      // If not found by treeId, try as Firestore document ID (fallback for legacy)
       if (!rootDialogue) {
-        throw new Error(`Dialogue not found: ${dialogueId}`);
+        console.log(`[FirestoreDialogueService] Not found by treeId, trying as document ID...`);
+        rootDialogue = await this.getDialogueNode(treeIdOrDocId);
       }
 
+      if (!rootDialogue) {
+        throw new Error(`Dialogue not found: ${treeIdOrDocId}`);
+      }
+
+      // Use the document ID for building the tree
+      const rootId = rootDialogue.id;
+
       // Build the complete dialogue tree by traversing all paths
-      const tree = await this.buildDialogueTree(dialogueId, rootDialogue);
+      const tree = await this.buildDialogueTree(rootId, rootDialogue);
 
-      // Cache the tree
-      this.cache.set(dialogueId, tree);
+      // Cache the tree using both the treeId and document ID
+      this.cache.set(treeIdOrDocId, tree);
+      if (rootDialogue.treeId && rootDialogue.treeId !== treeIdOrDocId) {
+        this.cache.set(rootDialogue.treeId, tree);
+      }
+      this.cache.set(rootId, tree);
 
-      console.log(`Loaded dialogue tree from Firestore: ${dialogueId}`);
+      console.log(`[FirestoreDialogueService] Loaded dialogue tree: ${treeIdOrDocId} (treeId: ${rootDialogue.treeId})`);
       return tree;
     } catch (error) {
-      console.error(`Error loading dialogue tree ${dialogueId}:`, error);
+      console.error(`Error loading dialogue tree ${treeIdOrDocId}:`, error);
       throw error;
     }
   }

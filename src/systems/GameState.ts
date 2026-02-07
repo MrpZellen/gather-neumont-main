@@ -1,25 +1,25 @@
+import { GameEventBridge } from "./GameEventBridge";
+import { doc, updateDoc, arrayUnion } from "firebase/firestore";
+import { db, COLLECTIONS } from "../lib/firebase";
+
 /**
- * GameState - Global game state management with stubbed condition/action system
+ * GameState - Global game state management with quest integration
  *
- * Provides interfaces for quest, item, and flag systems. For MVP, quest and item
- * checks are stubbed (always return true), while the flag system is fully functional.
- * Future quest and inventory systems can hook into these interfaces without refactoring
- * the dialogue system.
+ * Provides interfaces for quest, item, and flag systems. Quest system now
+ * integrates with Firebase to update player's active quests in real-time.
  *
  * @example
  * ```typescript
  * const gameState = new GameState();
  *
- * // Flag system (works immediately)
+ * // Flag system (fully functional)
  * gameState.setFlag('met_professor', true);
  * if (gameState.checkFlag('met_professor')) {
  *   // Show different dialogue
  * }
  *
- * // Quest system (stubbed for MVP)
- * if (gameState.checkQuest('intro_quest', 'completed')) {
- *   // This always returns true in MVP
- * }
+ * // Quest system (integrated with Firebase)
+ * gameState.startQuest('quest_id'); // Adds to Firebase ActiveQuests
  * ```
  */
 export class GameState {
@@ -29,9 +29,25 @@ export class GameState {
   /** Track which NPCs have been visited */
   private visitedNPCs: Set<string>;
 
+  /** Event bridge for emitting quest updates */
+  private bridge: GameEventBridge;
+
+  /** Current player username (set from Game.tsx) */
+  private playerUsername: string | null = null;
+
   constructor() {
     this.flags = new Map();
     this.visitedNPCs = new Set();
+    this.bridge = GameEventBridge.getInstance();
+  }
+
+  /**
+   * Set the current player username for quest operations
+   * @param username - Player username (e.g., "sarah_dev")
+   */
+  public setPlayerUsername(username: string): void {
+    this.playerUsername = username;
+    console.log(`[GameState] Player username set: ${username}`);
   }
 
   // ============================================================================
@@ -89,23 +105,93 @@ export class GameState {
   }
 
   /**
-   * Start a quest (STUBBED - logs only for MVP)
-   * @param questId - Quest identifier
+   * Start a quest - Adds quest to player's ActiveQuests in Firebase
+   * @param questId - Quest identifier (Firestore document ID)
    * @param data - Quest initialization data
    */
-  public startQuest(questId: string, data?: any): void {
-    console.warn(`[MVP Stub] Start quest: ${questId}`, data);
-    // TODO: Integrate with quest system when implemented
+  public async startQuest(questId: string, data?: any): Promise<void> {
+    console.log(`[GameState] Starting quest: ${questId}`, data);
+
+    if (!this.playerUsername) {
+      console.error(`[GameState] Cannot start quest: No player username set`);
+      return;
+    }
+
+    try {
+      // Get player by username
+      const { FirestoreQueries } = await import("../lib/firestore-helpers");
+      const player = await FirestoreQueries.getPlayerByUsername(this.playerUsername);
+
+      if (!player) {
+        console.error(`[GameState] Player not found: ${this.playerUsername}`);
+        return;
+      }
+
+      // Check if quest is already active
+      if (player.ActiveQuests.includes(questId)) {
+        console.warn(`[GameState] Quest already active: ${questId}`);
+        return;
+      }
+
+      // Add quest to ActiveQuests array in Firebase
+      const playerRef = doc(db, COLLECTIONS.PLAYER, player.id);
+      await updateDoc(playerRef, {
+        ActiveQuests: arrayUnion(questId)
+      });
+
+      console.log(`[GameState] ✅ Quest added to Firebase: ${questId}`);
+
+      // Emit event to notify UI to refresh quest data
+      this.bridge.emit("quest:started", { questId });
+    } catch (error) {
+      console.error(`[GameState] Error starting quest:`, error);
+    }
   }
 
   /**
-   * Complete a quest (STUBBED - logs only for MVP)
-   * @param questId - Quest identifier
+   * Complete a quest - Moves quest from ActiveQuests to CompletedQuests in Firebase
+   * @param questId - Quest identifier (Firestore document ID)
    * @param data - Quest completion data
    */
-  public completeQuest(questId: string, data?: any): void {
-    console.warn(`[MVP Stub] Complete quest: ${questId}`, data);
-    // TODO: Integrate with quest system when implemented
+  public async completeQuest(questId: string, data?: any): Promise<void> {
+    console.log(`[GameState] Completing quest: ${questId}`, data);
+
+    if (!this.playerUsername) {
+      console.error(`[GameState] Cannot complete quest: No player username set`);
+      return;
+    }
+
+    try {
+      // Get player by username
+      const { FirestoreQueries } = await import("../lib/firestore-helpers");
+      const { arrayRemove } = await import("firebase/firestore");
+      const player = await FirestoreQueries.getPlayerByUsername(this.playerUsername);
+
+      if (!player) {
+        console.error(`[GameState] Player not found: ${this.playerUsername}`);
+        return;
+      }
+
+      // Check if quest is in active quests
+      if (!player.ActiveQuests.includes(questId)) {
+        console.warn(`[GameState] Quest not in active quests: ${questId}`);
+        return;
+      }
+
+      // Remove from ActiveQuests and add to CompletedQuests
+      const playerRef = doc(db, COLLECTIONS.PLAYER, player.id);
+      await updateDoc(playerRef, {
+        ActiveQuests: arrayRemove(questId),
+        CompletedQuests: arrayUnion(questId)
+      });
+
+      console.log(`[GameState] ✅ Quest completed in Firebase: ${questId}`);
+
+      // Emit event to notify UI to refresh quest data
+      this.bridge.emit("quest:completed", { questId });
+    } catch (error) {
+      console.error(`[GameState] Error completing quest:`, error);
+    }
   }
 
   // ============================================================================

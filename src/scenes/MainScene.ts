@@ -86,6 +86,10 @@ export class MainScene extends Phaser.Scene {
     // Initialize game systems
     this.bridge = GameEventBridge.getInstance();
     this.gameState = new GameState();
+
+    // Set player username for quest operations (matches Game.tsx)
+    this.gameState.setPlayerUsername("sarah_dev");
+
     this.dialogueManager = new DialogueManager(this.gameState, this.bridge);
 
     // Initialize NPC system

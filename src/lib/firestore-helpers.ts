@@ -185,6 +185,30 @@ export const FirestoreQueries = {
   },
 
   /**
+   * Get dialogue by stable tree ID
+   */
+  async getDialogueByTreeId(treeId: string) {
+    const results = await queryDocuments(
+      COLLECTIONS.DIALOGUE,
+      where("treeId", "==", treeId),
+      limit(1)
+    );
+    return results[0] || null;
+  },
+
+  /**
+   * Get NPC by name
+   */
+  async getNPCByName(name: string) {
+    const results = await queryDocuments(
+      COLLECTIONS.NPC,
+      where("Name", "==", name),
+      limit(1)
+    );
+    return results[0] || null;
+  },
+
+  /**
    * Get quest by ID
    */
   async getQuest(questId: string) {

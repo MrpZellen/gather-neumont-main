@@ -505,11 +505,12 @@ async function seedQuests() {
     { quest: { Title: "Explore Student Organizations", smalldesc: "Check out the different clubs and organizations available", Reward: { Points: 250, Cosmetic: "" }, Next: "PLACEHOLDER_club-2" }, chainPosition: "club-1" }
   );
 
-  // 3 Standalone Quests
+  // 4 Standalone Quests
   questData.push(
     { quest: { Title: "Complete Your Profile", smalldesc: "Fill out your student profile with your skills and interests", Reward: { Points: 300, Cosmetic: createdIds.cosmetics[35] }, Next: "" }, chainPosition: "standalone-1" },
     { quest: { Title: "First Puzzle Solved", smalldesc: "Solve your first daily coding puzzle to earn points", Reward: { Points: 500, Cosmetic: createdIds.cosmetics[45] }, Next: "" }, chainPosition: "standalone-2" },
-    { quest: { Title: "Customize Your Avatar", smalldesc: "Purchase and equip your first cosmetic item", Reward: { Points: 200, Cosmetic: "" }, Next: "" }, chainPosition: "standalone-3" }
+    { quest: { Title: "Customize Your Avatar", smalldesc: "Purchase and equip your first cosmetic item", Reward: { Points: 200, Cosmetic: "" }, Next: "" }, chainPosition: "standalone-3" },
+    { quest: { Title: "Explore Neumont", smalldesc: "Take a tour of the Neumont campus and discover all the different areas", Reward: { Points: 150, Cosmetic: "" }, Next: "" }, chainPosition: "standalone-4" }
   );
 
   // Create quests and track IDs for chain linking
@@ -542,7 +543,7 @@ async function seedQuests() {
     await updateDoc(doc(db, COLLECTIONS.QUEST, questIdMap["club-2"]), { Next: questIdMap["club-3"] });
   }
 
-  console.log(`   ✅ Created ${stats.quests} quests (3 chains + 3 standalone)`);
+  console.log(`   ✅ Created ${stats.quests} quests (3 chains + 4 standalone)`);
 }
 
 /**
@@ -586,23 +587,28 @@ async function seedDialogues() {
 
   // Tree 3: Dean Jennifer Walsh (Dean of Students)
   dialogueData.push(
-    { dialogue: { content: "Hello! I'm Dean Walsh. I oversee student life here at Neumont. How can I assist you today?", Paths: { "Tell me about student organizations": "PLACEHOLDER_walsh-orgs", "I have a concern": "PLACEHOLDER_walsh-concern", "Just introducing myself": "PLACEHOLDER_walsh-intro" }, TriggeredQuest: "" }, treeId: "walsh-greeting" },
-    { dialogue: { content: "We have amazing student organizations! Gaming club, hackathon team, robotics club, and more. Which interests you?", Paths: { "Gaming club": "PLACEHOLDER_walsh-gaming", "Hackathon team": "PLACEHOLDER_walsh-hackathon", "Tell me about all of them": "PLACEHOLDER_walsh-all" }, TriggeredQuest: "" }, treeId: "walsh-orgs" },
-    { dialogue: { content: "The gaming club is very active! They host tournaments and game nights every Friday. You should join them!", Paths: { "How do I join?": "PLACEHOLDER_walsh-join", "Sounds fun!": "PLACEHOLDER_walsh-end" }, TriggeredQuest: createdIds.quests[5] }, treeId: "walsh-gaming" },
-    { dialogue: { content: "Our hackathon team competes nationally! They're always looking for talented coders. Great for your resume!", Paths: { "I want to join!": "PLACEHOLDER_walsh-join", "I'm not sure I'm ready": "PLACEHOLDER_walsh-encourage" }, TriggeredQuest: "" }, treeId: "walsh-hackathon" },
-    { dialogue: { content: "Check the student portal for a full list of organizations. There's something for everyone! Attend the club fair next week.", Paths: { "I'll be there!": "PLACEHOLDER_walsh-end" }, TriggeredQuest: createdIds.quests[6] }, treeId: "walsh-all" },
-    { dialogue: { content: "I'm here to listen. What's on your mind? Remember, everything we discuss is confidential.", Paths: { "It's about academics": "PLACEHOLDER_walsh-academic", "It's personal": "PLACEHOLDER_walsh-personal" }, TriggeredQuest: "" }, treeId: "walsh-concern" },
-    { dialogue: { content: "Academic challenges are normal. Let me connect you with tutoring services and your advisor. We'll get you back on track!", Paths: { "Thank you": "PLACEHOLDER_walsh-end" }, TriggeredQuest: "" }, treeId: "walsh-academic" },
-    { dialogue: { content: "I appreciate you sharing. Let me refer you to our counseling services. They're excellent and completely confidential.", Paths: { "That helps": "PLACEHOLDER_walsh-end" }, TriggeredQuest: "" }, treeId: "walsh-personal" },
-    { dialogue: { content: "Wonderful! It's great to meet you. My door is always open if you need anything. Enjoy your time at Neumont!", Paths: { "Thank you, Dean Walsh!": "PLACEHOLDER_walsh-end" }, TriggeredQuest: "" }, treeId: "walsh-intro" },
-    { dialogue: { content: "Take care! Remember, we're all here to support your success. Don't hesitate to reach out anytime.", Paths: {}, TriggeredQuest: "" }, treeId: "walsh-end" }
+    { dialogue: { content: "Dean Jennifer Walsh: Hello! I'm Dean Walsh. I oversee student life here at Neumont. How can I assist you today?", Paths: { "Tell me about student organizations": "PLACEHOLDER_walsh-orgs", "Where do I go first?": "PLACEHOLDER_walsh-campus-tour", "I have a concern": "PLACEHOLDER_walsh-concern", "Just introducing myself": "PLACEHOLDER_walsh-intro" }, TriggeredQuest: "" }, treeId: "walsh-greeting" },
+    { dialogue: { content: "Dean Jennifer Walsh: We have amazing student organizations! Gaming club, hackathon team, robotics club, and more. Which interests you?", Paths: { "Gaming club": "PLACEHOLDER_walsh-gaming", "Hackathon team": "PLACEHOLDER_walsh-hackathon", "Tell me about all of them": "PLACEHOLDER_walsh-all" }, TriggeredQuest: "" }, treeId: "walsh-orgs" },
+    { dialogue: { content: "Dean Jennifer Walsh: The gaming club is very active! They host tournaments and game nights every Friday. You should join them!", Paths: { "How do I join?": "PLACEHOLDER_walsh-join", "Sounds fun!": "PLACEHOLDER_walsh-end" }, TriggeredQuest: createdIds.quests[5] }, treeId: "walsh-gaming" },
+    { dialogue: { content: "Dean Jennifer Walsh: Our hackathon team competes nationally! They're always looking for talented coders. Great for your resume!", Paths: { "I want to join!": "PLACEHOLDER_walsh-join", "I'm not sure I'm ready": "PLACEHOLDER_walsh-encourage" }, TriggeredQuest: "" }, treeId: "walsh-hackathon" },
+    { dialogue: { content: "Dean Jennifer Walsh: Check the student portal for a full list of organizations. There's something for everyone! Attend the club fair next week.", Paths: { "I'll be there!": "PLACEHOLDER_walsh-end" }, TriggeredQuest: createdIds.quests[6] }, treeId: "walsh-all" },
+    { dialogue: { content: "Dean Jennifer Walsh: I'm here to listen. What's on your mind? Remember, everything we discuss is confidential.", Paths: { "It's about academics": "PLACEHOLDER_walsh-academic", "It's personal": "PLACEHOLDER_walsh-personal" }, TriggeredQuest: "" }, treeId: "walsh-concern" },
+    { dialogue: { content: "Dean Jennifer Walsh: Academic challenges are normal. Let me connect you with tutoring services and your advisor. We'll get you back on track!", Paths: { "Thank you": "PLACEHOLDER_walsh-end" }, TriggeredQuest: "" }, treeId: "walsh-academic" },
+    { dialogue: { content: "Dean Jennifer Walsh: I appreciate you sharing. Let me refer you to our counseling services. They're excellent and completely confidential.", Paths: { "That helps": "PLACEHOLDER_walsh-end" }, TriggeredQuest: "" }, treeId: "walsh-personal" },
+    { dialogue: { content: "Dean Jennifer Walsh: Wonderful! It's great to meet you. My door is always open if you need anything. Enjoy your time at Neumont!", Paths: { "Thank you, Dean Walsh!": "PLACEHOLDER_walsh-end" }, TriggeredQuest: "" }, treeId: "walsh-intro" },
+    { dialogue: { content: "Dean Jennifer Walsh: Great question! Let me give you a quest to explore our beautiful campus. Visit each floor and get familiar with the building!", Paths: { "Thanks, I'll start exploring!": "PLACEHOLDER_walsh-end" }, TriggeredQuest: createdIds.quests[15] }, treeId: "walsh-campus-tour" },
+    { dialogue: { content: "Dean Jennifer Walsh: Take care! Remember, we're all here to support your success. Don't hesitate to reach out anytime.", Paths: {}, TriggeredQuest: "" }, treeId: "walsh-end" }
   );
 
   // Create dialogues and track IDs for path linking
   const dialogueIdMap: Record<string, string> = {};
 
   for (const { dialogue, treeId } of dialogueData) {
-    const id = await addDocument<Dialogue>(COLLECTIONS.DIALOGUE, dialogue);
+    // Add the treeId to the dialogue document for stable lookups
+    const dialogueWithTreeId = { ...dialogue, treeId };
+
+    // Use treeId as the Firestore document ID for stable references
+    const id = await addDocument<Dialogue>(COLLECTIONS.DIALOGUE, dialogueWithTreeId, treeId);
     dialogueIdMap[treeId] = id;
     createdIds.dialogues.push(id);
     stats.dialogues++;
@@ -643,7 +649,7 @@ async function seedDialogues() {
     await updatePaths("rodriguez-explore", { "Will do!": "PLACEHOLDER_rodriguez-end" });
     await updatePaths("rodriguez-office", { "See you then!": "PLACEHOLDER_rodriguez-end" });
 
-    await updatePaths("walsh-greeting", { "Tell me about student organizations": "PLACEHOLDER_walsh-orgs", "I have a concern": "PLACEHOLDER_walsh-concern", "Just introducing myself": "PLACEHOLDER_walsh-intro" });
+    await updatePaths("walsh-greeting", { "Tell me about student organizations": "PLACEHOLDER_walsh-orgs", "Where do I go first?": "PLACEHOLDER_walsh-campus-tour", "I have a concern": "PLACEHOLDER_walsh-concern", "Just introducing myself": "PLACEHOLDER_walsh-intro" });
     await updatePaths("walsh-orgs", { "Gaming club": "PLACEHOLDER_walsh-gaming", "Hackathon team": "PLACEHOLDER_walsh-hackathon", "Tell me about all of them": "PLACEHOLDER_walsh-all" });
     await updatePaths("walsh-gaming", { "How do I join?": "PLACEHOLDER_walsh-join", "Sounds fun!": "PLACEHOLDER_walsh-end" });
     await updatePaths("walsh-hackathon", { "I want to join!": "PLACEHOLDER_walsh-join", "I'm not sure I'm ready": "PLACEHOLDER_walsh-encourage" });
@@ -652,6 +658,7 @@ async function seedDialogues() {
     await updatePaths("walsh-academic", { "Thank you": "PLACEHOLDER_walsh-end" });
     await updatePaths("walsh-personal", { "That helps": "PLACEHOLDER_walsh-end" });
     await updatePaths("walsh-intro", { "Thank you, Dean Walsh!": "PLACEHOLDER_walsh-end" });
+    await updatePaths("walsh-campus-tour", { "Thanks, I'll start exploring!": "PLACEHOLDER_walsh-end" });
   }
 
   // Store root dialogue IDs for NPC references
@@ -680,7 +687,7 @@ async function seedNPCs() {
       },
       Placement: [5, 10],
       Behavior: "stationary",
-      dialogueReference: createdIds.dialogues[0], // Dr. Chen's dialogue tree
+      dialogueTreeId: "chen-greeting", // Stable dialogue tree identifier
     },
     {
       Name: "Professor Mike Rodriguez",
@@ -693,7 +700,7 @@ async function seedNPCs() {
       },
       Placement: [15, 20],
       Behavior: "wander",
-      dialogueReference: createdIds.dialogues[1], // Professor Rodriguez's dialogue tree
+      dialogueTreeId: "rodriguez-greeting", // Stable dialogue tree identifier
     },
     {
       Name: "Dean Jennifer Walsh",
@@ -706,7 +713,7 @@ async function seedNPCs() {
       },
       Placement: [25, 8],
       Behavior: "wander",
-      dialogueReference: createdIds.dialogues[2], // Dean Walsh's dialogue tree
+      dialogueTreeId: "walsh-greeting", // Stable dialogue tree identifier
     },
   ];
 

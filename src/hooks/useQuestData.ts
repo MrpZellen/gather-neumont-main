@@ -1,14 +1,16 @@
 /**
  * useQuestData - Custom React hook for fetching quest data from Firebase
- * 
+ *
  * Fetches player data and resolves quest details for active and completed quests.
  * Handles loading states and errors gracefully.
+ * Listens for quest:started and quest:completed events to auto-refresh data.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { Player, Quest } from '../types/firestore.types';
 import FirestoreHelpers from '../lib/firestore-helpers';
 import { COLLECTIONS } from '../lib/firebase';
+import { GameEventBridge } from '../systems/GameEventBridge';
 
 export interface QuestData {
   activeQuests: Quest[];
@@ -20,15 +22,40 @@ export interface QuestData {
 
 /**
  * Hook to fetch quest data for a specific player
- * @param playerId - The player document ID to fetch quests for
+ * @param username - The player username to fetch quests for (e.g., "sarah_dev")
  * @returns Quest data with loading and error states
  */
-export function useQuestData(playerId: string): QuestData {
+export function useQuestData(username: string): QuestData {
   const [activeQuests, setActiveQuests] = useState<Quest[]>([]);
   const [completedQuests, setCompletedQuests] = useState<Quest[]>([]);
   const [player, setPlayer] = useState<Player | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
+  const bridgeRef = useRef<GameEventBridge>(GameEventBridge.getInstance());
+
+  // Listen for quest events to trigger refresh
+  useEffect(() => {
+    const bridge = bridgeRef.current;
+
+    const handleQuestStarted = (data: { questId: string }) => {
+      console.log(`[useQuestData] Quest started event received: ${data.questId}`);
+      setRefreshTrigger(prev => prev + 1);
+    };
+
+    const handleQuestCompleted = (data: { questId: string }) => {
+      console.log(`[useQuestData] Quest completed event received: ${data.questId}`);
+      setRefreshTrigger(prev => prev + 1);
+    };
+
+    bridge.on("quest:started", handleQuestStarted);
+    bridge.on("quest:completed", handleQuestCompleted);
+
+    return () => {
+      bridge.off("quest:started", handleQuestStarted);
+      bridge.off("quest:completed", handleQuestCompleted);
+    };
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -38,15 +65,15 @@ export function useQuestData(playerId: string): QuestData {
         setLoading(true);
         setError(null);
 
-        console.log(`[useQuestData] Fetching quest data for player: ${playerId}`);
+        console.log(`[useQuestData] Fetching quest data for username: ${username}`);
 
-        // Fetch player document
-        const playerDoc = await FirestoreHelpers.getDocument(COLLECTIONS.PLAYER, playerId);
+        // Fetch player document by username (stable identifier)
+        const playerDoc = await FirestoreHelpers.getPlayerByUsername(username);
 
         if (!isMounted) return;
 
         if (!playerDoc) {
-          const errorMsg = `Player not found: ${playerId}`;
+          const errorMsg = `Player not found with username: ${username}`;
           console.error(`[useQuestData] ${errorMsg}`);
           setError(errorMsg);
           setLoading(false);
@@ -108,19 +135,19 @@ export function useQuestData(playerId: string): QuestData {
       }
     }
 
-    if (playerId) {
-      console.log(`[useQuestData] Starting fetch for player ID: ${playerId}`);
+    if (username) {
+      console.log(`[useQuestData] Starting fetch for username: ${username}`);
       fetchQuestData();
     } else {
-      console.warn('[useQuestData] No player ID provided');
+      console.warn('[useQuestData] No username provided');
       setLoading(false);
-      setError('No player ID provided');
+      setError('No username provided');
     }
 
     return () => {
       isMounted = false;
     };
-  }, [playerId]);
+  }, [username, refreshTrigger]); // Re-fetch when username changes or quest events occur
 
   return {
     activeQuests,
