@@ -249,6 +249,12 @@
   gap: 12px;
 }
 
+.quest-menu-item-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .quest-menu-item-title {
   font-size: 18px;
   font-weight: 700;
@@ -256,6 +262,7 @@
   margin: 0;
   font-family: 'DIN 2014', 'Arial Narrow', 'Arial', sans-serif;
   line-height: 1.3;
+  flex: 1;
 }
 
 .quest-menu-item-badge {
@@ -274,6 +281,32 @@
 .quest-menu-item-badge.completed {
   background: #4caf50;
   color: #ffffff;
+}
+
+/* Remove Button */
+.quest-menu-item-remove-btn {
+  background: transparent;
+  border: 1px solid #3a3a3a;
+  color: #666;
+  font-size: 20px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'DIN 2014', 'Arial Narrow', 'Arial', sans-serif;
+  line-height: 1;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.quest-menu-item-remove-btn:hover {
+  background: #FFDD00;
+  color: #1F1F1F;
+  border-color: #FFDD00;
+  transform: rotate(90deg);
 }
 
 .quest-menu-item-desc {

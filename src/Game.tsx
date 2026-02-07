@@ -3,7 +3,13 @@ import Phaser from "phaser";
 import createGame from "./game.ts";
 import DialogueUI from "./components/DialogueUI.tsx";
 import QuestTracker from "./components/QuestTracker.tsx";
+import PlayerProfile from "./components/PlayerProfile.tsx";
 import { useQuestData, useSelectedQuest } from "./hooks/useQuestData.ts";
+import { usePlayerData } from "./hooks/usePlayerData.ts";
+import { doc, updateDoc, arrayRemove } from "firebase/firestore";
+import { db, COLLECTIONS } from "./lib/firebase.ts";
+import FirestoreHelpers from "./lib/firestore-helpers.ts";
+import { GameEventBridge } from "./systems/GameEventBridge.ts";
 
 /**
  * TODO: Replace with actual authenticated player username
@@ -25,8 +31,48 @@ function GamePage() {
   console.log(`[Game] Using player username: ${TEST_PLAYER_USERNAME}`);
   const { activeQuests, completedQuests, loading, error } = useQuestData(TEST_PLAYER_USERNAME);
 
+  // Fetch player profile data
+  const {
+    player,
+    loading: playerLoading,
+    error: playerError,
+    totalPoints,
+    activeQuestsCount,
+    completedQuestsCount,
+    totalPuzzlesCompleted,
+  } = usePlayerData(TEST_PLAYER_USERNAME);
+
   // Manage selected quest for tracking
   const { selectedQuest, selectQuest } = useSelectedQuest(activeQuests);
+
+  // Handle quest removal from Firebase
+  const handleRemoveQuest = async (questId: string) => {
+    try {
+      console.log(`[Game] Removing quest: ${questId}`);
+
+      // Get player by username
+      const playerDoc = await FirestoreHelpers.getPlayerByUsername(TEST_PLAYER_USERNAME);
+
+      if (!playerDoc) {
+        console.error(`[Game] Player not found: ${TEST_PLAYER_USERNAME}`);
+        return;
+      }
+
+      // Remove quest from ActiveQuests array in Firebase
+      const playerRef = doc(db, COLLECTIONS.PLAYER, playerDoc.id);
+      await updateDoc(playerRef, {
+        ActiveQuests: arrayRemove(questId)
+      });
+
+      console.log(`[Game] ✅ Quest removed from Firebase: ${questId}`);
+
+      // Emit event to notify UI to refresh quest data
+      const bridge = GameEventBridge.getInstance();
+      bridge.emit("quest:removed", { questId });
+    } catch (error) {
+      console.error(`[Game] Error removing quest:`, error);
+    }
+  };
 
   useEffect(() => {
     // Initialize Phaser game on mount
@@ -59,17 +105,34 @@ function GamePage() {
     if (error) {
       console.error("[Game] Quest data error:", error);
     }
-  }, [error]);
+    if (playerError) {
+      console.error("[Game] Player data error:", playerError);
+    }
+  }, [error, playerError]);
 
   return (
     <div className="game-wrapper">
       <div id="game-container" />
       <DialogueUI />
+
+      {/* Player Profile - Top Left */}
+      <PlayerProfile
+        username={player?.Username || TEST_PLAYER_USERNAME}
+        realName={player?.RealName || "Unknown"}
+        totalPoints={totalPoints}
+        activeQuestsCount={activeQuestsCount}
+        completedQuestsCount={completedQuestsCount}
+        totalPuzzlesCompleted={totalPuzzlesCompleted}
+        loading={playerLoading}
+      />
+
+      {/* Quest Tracker - Top Right */}
       <QuestTracker
         selectedQuest={selectedQuest}
         activeQuests={activeQuests}
         completedQuests={completedQuests}
         onSelectQuest={selectQuest}
+        onRemoveQuest={handleRemoveQuest}
         loading={loading}
       />
     </div>

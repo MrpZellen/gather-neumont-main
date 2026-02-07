@@ -48,12 +48,19 @@ export function useQuestData(username: string): QuestData {
       setRefreshTrigger(prev => prev + 1);
     };
 
+    const handleQuestRemoved = (data: { questId: string }) => {
+      console.log(`[useQuestData] Quest removed event received: ${data.questId}`);
+      setRefreshTrigger(prev => prev + 1);
+    };
+
     bridge.on("quest:started", handleQuestStarted);
     bridge.on("quest:completed", handleQuestCompleted);
+    bridge.on("quest:removed", handleQuestRemoved);
 
     return () => {
       bridge.off("quest:started", handleQuestStarted);
       bridge.off("quest:completed", handleQuestCompleted);
+      bridge.off("quest:removed", handleQuestRemoved);
     };
   }, []);
 

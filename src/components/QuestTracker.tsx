@@ -19,16 +19,19 @@ import './QuestTracker.css';
 interface QuestTrackerProps {
   /** Currently selected/tracked quest */
   selectedQuest: Quest | null;
-  
+
   /** All active quests */
   activeQuests: Quest[];
-  
+
   /** All completed quests */
   completedQuests: Quest[];
-  
+
   /** Callback when user selects a different quest to track */
   onSelectQuest: (questId: string) => void;
-  
+
+  /** Callback when user removes a quest */
+  onRemoveQuest: (questId: string) => void;
+
   /** Loading state */
   loading?: boolean;
 }
@@ -38,6 +41,7 @@ export default function QuestTracker({
   activeQuests,
   completedQuests,
   onSelectQuest,
+  onRemoveQuest,
   loading = false,
 }: QuestTrackerProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -110,6 +114,7 @@ export default function QuestTracker({
           completedQuests={completedQuests}
           selectedQuestId={selectedQuest?.id || null}
           onSelectQuest={handleQuestSelect}
+          onRemoveQuest={onRemoveQuest}
           onClose={handleCloseMenu}
         />
       )}

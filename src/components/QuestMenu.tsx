@@ -18,16 +18,19 @@ import './QuestMenu.css';
 interface QuestMenuProps {
   /** All active quests */
   activeQuests: Quest[];
-  
+
   /** All completed quests */
   completedQuests: Quest[];
-  
+
   /** Currently selected quest ID */
   selectedQuestId: string | null;
-  
+
   /** Callback when user selects a quest to track */
   onSelectQuest: (questId: string) => void;
-  
+
+  /** Callback when user removes a quest */
+  onRemoveQuest: (questId: string) => void;
+
   /** Callback to close the menu */
   onClose: () => void;
 }
@@ -39,6 +42,7 @@ export default function QuestMenu({
   completedQuests,
   selectedQuestId,
   onSelectQuest,
+  onRemoveQuest,
   onClose,
 }: QuestMenuProps) {
   const [activeTab, setActiveTab] = useState<TabType>('active');
@@ -101,6 +105,7 @@ export default function QuestMenu({
               quests={activeQuests}
               selectedQuestId={selectedQuestId}
               onQuestClick={handleQuestClick}
+              onRemoveQuest={onRemoveQuest}
             />
           ) : (
             <CompletedQuestList quests={completedQuests} />
@@ -124,9 +129,14 @@ interface ActiveQuestListProps {
   quests: Quest[];
   selectedQuestId: string | null;
   onQuestClick: (questId: string) => void;
+  onRemoveQuest: (questId: string) => void;
 }
 
-function ActiveQuestList({ quests, selectedQuestId, onQuestClick }: ActiveQuestListProps) {
+function ActiveQuestList({ quests, selectedQuestId, onQuestClick, onRemoveQuest }: ActiveQuestListProps) {
+  const handleRemoveClick = (e: React.MouseEvent, questId: string) => {
+    e.stopPropagation(); // Prevent quest selection when clicking remove button
+    onRemoveQuest(questId);
+  };
   if (quests.length === 0) {
     return (
       <div className="quest-menu-empty">
@@ -146,9 +156,18 @@ function ActiveQuestList({ quests, selectedQuestId, onQuestClick }: ActiveQuestL
         >
           <div className="quest-menu-item-header">
             <h3 className="quest-menu-item-title">{quest.Title}</h3>
-            {selectedQuestId === quest.id && (
-              <span className="quest-menu-item-badge">TRACKING</span>
-            )}
+            <div className="quest-menu-item-header-actions">
+              {selectedQuestId === quest.id && (
+                <span className="quest-menu-item-badge">TRACKING</span>
+              )}
+              <button
+                className="quest-menu-item-remove-btn"
+                onClick={(e) => handleRemoveClick(e, quest.id)}
+                title="Remove quest"
+              >
+                ×
+              </button>
+            </div>
           </div>
           <p className="quest-menu-item-desc">{quest.smalldesc}</p>
           <div className="quest-menu-item-rewards">
